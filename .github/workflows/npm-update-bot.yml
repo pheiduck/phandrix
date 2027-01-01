@@ -1,34 +1,21 @@
-name: NPM Update Bot 🤖
+name: NPM Update Bot
 
 on:
   schedule:
     - cron: "0 0 * * 6"
 
+permissions:
+  contents: write
+
 jobs:
-  npmupbot:
-    name: NPM Update Bot 🤖
+  update:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@main
+      - uses: actions/checkout@main
         with:
           ref: main
-      - name: Setup Node
-        uses: actions/setup-node@main
+
+      - uses: pheiduck/npm-update-bot@main
         with:
-          node-version: 'lts/*'
-          check-latest: true
-          cache: 'npm'
-          cache-dependency-path: |
-            package-lock.json
-            
-      - name: Bot 🤖 "Updating NPM Packages..."
-        run: |
-          npm install -g --silent npm-check-updates
-          ncu -u --reject typescript
-          npm install --silent
-          git config --global user.name 'NPM Update Bot'
-          git config --global user.email 'npmupbot@users.noreply.github.com'
-          git add .
-          git commit -am "npm: package updates" || true
-          git push
+          branch: main
+          reject: typescript
